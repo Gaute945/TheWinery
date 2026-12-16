@@ -1,49 +1,56 @@
-{{if .Success}}
-<h1>Thanks for your message!</h1>
-<button>
-    <a href="/">Return to homepage</a>
-</button>
-{{else}}
-<h1>{{.PageTitle}}</h1>
-<button>
-    <a href="/">Return to homepage</a>
-</button>
-<form method="POST">
-    <label>Title</label><br />
-    <input type="text" name="title" maxlength="256" value={{.Wines.Title}}><br />
-
-    <label>Grape</label><br />
-    <input type="text" name="grape" maxlength="256" value={{.Wines.Grape}}><br />
-
-    <label>Origin</label><br />
-    <input type="text" name="origin" maxlength="256" value={{.Wines.Origin}}><br />
-
-    <label>Producer</label><br />
-    <input type="text" name="producer" maxlength="256" value={{.Wines.Producer}}><br />
-
-    <label>Vintage</label><br />
-    <input type="number" name="vintage" min="0" max="2026" value={{.Wines.Vintage}}><br />
-
-    <label>Taste</label><br />
-    <input type="text" name="taste" maxlength="256" value={{.Wines.Taste}}><br />
-
-    <label>Color</label><br />
-    <input type="text" name="color" maxlength="256" value={{.Wines.Color}}><br />
-
-    <label>Aroma</label><br />
-    <input type="text" name="aroma" maxlength="256" value={{.Wines.Aroma}}><br />
-
-    <label>Acidity</label><br />
-    <input type="number" name="acidity" step="0.01" min="0" max="99.99" value={{.Wines.Acidity}}><br />
-
-    <label>Sweetness</label><br />
-    <input type="number" name="sweetness" step="0.01" min="0" max="99.99" value={{.Wines.Sweetness}}><br />
-
-    <label>Price</label><br />
-    <input type="number" name="price" step="0.01" min="0" max="99999.99" value={{.Wines.Price}}><br />
-
-    <label>ISWineScale</label><br />
-    <input type="number" name="isWineScale" step="0.1" min="0" max="10.0" value={{.Wines.ISWineScale}}><br />
-    <input type="submit">
-</form>
-{{end}}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17251e">
+    <title>{{if .Success}}Wine updated{{else}}Edit wine{{end}} · The Winery</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="page-form">
+    <header class="shell topbar">
+        <a class="brand" href="/"><span class="brand-mark">W</span><span>The Winery</span></a>
+        <a class="back" href="/">← Back to collection</a>
+    </header>
+    <main>
+        {{if .Success}}
+        <section class="success-card">
+            <div class="success-icon" aria-hidden="true">✓</div>
+            <p class="eyebrow">Changes saved</p>
+            <h1>Your cellar, up to date.</h1>
+            <p>The wine details have been updated.</p>
+            <a class="button button-primary" href="/">Return to collection</a>
+        </section>
+        {{else}}
+        <p class="eyebrow">A little refinement</p>
+        <h1>Edit this wine</h1>
+        <p class="intro">Update the bottle details or add a note you want to remember.</p>
+        <form class="form-card" method="POST">
+            <h2 class="section-title">The bottle</h2>
+            <p class="section-note">The details already saved for this wine.</p>
+            <div class="fields">
+                <div class="field-wide"><label for="title">Wine name</label><input id="title" type="text" name="title" maxlength="256" value="{{.Wines.Title}}" required></div>
+                <div><label for="producer">Producer <span class="optional">Optional</span></label><input id="producer" type="text" name="producer" maxlength="256" value="{{if .Wines.Producer.Valid}}{{.Wines.Producer.String}}{{end}}"></div>
+                <div><label for="grape">Grape <span class="optional">Optional</span></label><input id="grape" type="text" name="grape" maxlength="256" value="{{if .Wines.Grape.Valid}}{{.Wines.Grape.String}}{{end}}"></div>
+                <div><label for="origin">Origin <span class="optional">Optional</span></label><input id="origin" type="text" name="origin" maxlength="256" value="{{if .Wines.Origin.Valid}}{{.Wines.Origin.String}}{{end}}"></div>
+                <div><label for="vintage">Vintage <span class="optional">Optional</span></label><input id="vintage" type="number" name="vintage" min="1900" max="2026" value="{{if .Wines.Vintage.Valid}}{{.Wines.Vintage.Int64}}{{end}}"></div>
+                <hr class="divider">
+                <h2 class="section-title field-wide">Your tasting notes</h2>
+                <p class="section-note field-wide">Keep the impressions that make this bottle memorable.</p>
+                <div><label for="color">Color <span class="optional">Optional</span></label><input id="color" type="text" name="color" maxlength="256" value="{{if .Wines.Color.Valid}}{{.Wines.Color.String}}{{end}}"></div>
+                <div><label for="aroma">Aroma <span class="optional">Optional</span></label><input id="aroma" type="text" name="aroma" maxlength="256" value="{{if .Wines.Aroma.Valid}}{{.Wines.Aroma.String}}{{end}}"></div>
+                <div class="field-wide"><label for="taste">Taste <span class="optional">Optional</span></label><input id="taste" type="text" name="taste" maxlength="256" value="{{if .Wines.Taste.Valid}}{{.Wines.Taste.String}}{{end}}"></div>
+                <hr class="divider">
+                <h2 class="section-title field-wide">A few numbers</h2>
+                <p class="section-note field-wide">Measurements are optional; your personal rating is required.</p>
+                <div><label for="acidity">Acidity <span class="unit">g/L</span> <span class="optional">Optional · 0–20</span></label><input id="acidity" type="number" name="acidity" step="0.01" min="0" max="20" value="{{if .Wines.Acidity.Valid}}{{.Wines.Acidity.Float64}}{{end}}"></div>
+                <div><label for="sweetness">Sweetness <span class="unit">g/L</span> <span class="optional">Optional · 0–300</span></label><input id="sweetness" type="number" name="sweetness" step="0.01" min="0" max="300" value="{{if .Wines.Sweetness.Valid}}{{.Wines.Sweetness.Float64}}{{end}}"></div>
+                <div><label for="price">Price <span class="unit">kr</span> <span class="optional">Optional</span></label><input id="price" type="number" name="price" step="0.01" min="0" max="99999.99" value="{{if .Wines.Price.Valid}}{{.Wines.Price.Float64}}{{end}}"></div>
+                <div><label for="isWineScale">Your rating <span class="unit">/ 10</span></label><input id="isWineScale" type="number" name="isWineScale" step="1" min="1" max="10" value="{{.Wines.ISWineScale}}" required></div>
+            </div>
+            <div class="form-actions"><span class="hint">Only the name and your whole-number rating are required.</span><button class="button button-primary" type="submit">Save changes&nbsp; →</button></div>
+        </form>
+        {{end}}
+    </main>
+</body>
+</html>

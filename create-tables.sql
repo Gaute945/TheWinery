@@ -6,15 +6,18 @@ CREATE TABLE wines (
     Grape VARCHAR(256),
     Origin VARCHAR(256),
     Producer VARCHAR(256),
-    Vintage INT(4),
+    Vintage INT,
     Taste VARCHAR(256),
     Color VARCHAR(256),
     Aroma VARCHAR(256),
     Acidity DECIMAL(4,2),
-    Sweetness DECIMAL(6,2),
+    Sweetness DECIMAL(5,2),
     Price DECIMAL(7,2),
-    ISwinescale DECIMAL(3,1) NOT NULL,
-    PRIMARY KEY (Id)
+    ISwinescale TINYINT UNSIGNED NOT NULL CHECK (ISwinescale BETWEEN 1 AND 10),
+    PRIMARY KEY (Id),
+    CONSTRAINT chk_wines_vintage CHECK (Vintage IS NULL OR Vintage BETWEEN 1900 AND 2026),
+    CONSTRAINT chk_wines_acidity CHECK (Acidity IS NULL OR Acidity BETWEEN 0 AND 20),
+    CONSTRAINT chk_wines_sweetness CHECK (Sweetness IS NULL OR Sweetness BETWEEN 0 AND 300)
 );
 
 INSERT INTO wines (
@@ -33,7 +36,7 @@ INSERT INTO wines (
         6.8,
         4.2,
         89.90,
-        9.3
+        9
     ),
     (
         'Barolo Cannubi',
@@ -47,7 +50,7 @@ INSERT INTO wines (
         5.5,
         1.2,
         74.50,
-        9.0
+        9
     ),
     (
         'Riesling Kabinett',
@@ -61,7 +64,7 @@ INSERT INTO wines (
         8.9,
         35.0,
         18.90,
-        8.7
+        9
     ),
     (
         'Malbec Reserva',
@@ -75,7 +78,7 @@ INSERT INTO wines (
         5.1,
         3.5,
         24.50,
-        8.2
+        8
     ),
     (
         'Sauternes Château d’Yquem',
@@ -89,5 +92,61 @@ INSERT INTO wines (
         6.2,
         140.0,
         420.00,
-        9.8
+        10
     );
+
+-- QA fixtures: sparse fields, odd text, category thresholds, and valid range boundaries.
+INSERT INTO wines (
+    Title, Grape, Origin, Producer, Vintage,
+    Taste, Color, Aroma, Acidity, Sweetness, Price, ISwinescale
+) VALUES
+    ('QA fixture 01 — Empty cellar', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 8),
+    ('QA fixture 02 — Whitespace', '', '   ', '', 1900, '  ', '', '   ', 0, 0, 0, 1),
+    ('QA fixture 03 — Literal markup', 'Cabernet Franc', 'Loire & beyond', 'A & B Cellars', 2021, '<b>literal & text</b>; quote " and apostrophe ''', 'Deep red', 'HTML-looking text <not markup>', 5.25, 4.00, 25.00, 8),
+    ('QA fixture 04 — Unicode label', 'Müller-Thurgau / 霞多丽', 'Rødøy, Norway', 'Maison du Loup', 2018, 'Citrus × smoke', 'Pale gold', 'Wet slate, bergamot', 6.40, 3.99, 39.90, 8),
+    ('QA fixture 05 — Maximum realistic values', 'Unknown blend', 'Edge of the map', 'North Slope', 2026, 'At every upper limit', 'Darkest red', 'Concentrated fruit', 20.00, 300.00, 99999.99, 10),
+    ('QA fixture 06 — Minimum values', 'Field blend', 'Somewhere south', 'Odd Lots', 1900, 'At every lower limit', 'Almost clear', 'Not recorded', 0.00, 0.00, 0.00, 1),
+    ('QA fixture 07 — Just under dry cutoff', 'Riesling', 'Mosel, Germany', 'Quiet Orchard', 2020, 'Lime and slate', 'Pale straw', 'Green apple', 7.20, 3.99, 18.00, 8),
+    ('QA fixture 08 — Exact dry cutoff', 'Chenin Blanc', 'Loire Valley, France', 'Copper Lantern', 2019, 'Pear, wax, and stone', 'Golden', 'Quince', 6.80, 4.00, 42.50, 9),
+    ('QA fixture 09 — Just over dry cutoff', 'Pinot Noir', 'Willamette Valley, USA', 'Foxglove Hill', 2022, 'Cherry and cedar', 'Garnet', 'Rose petal', 5.10, 4.01, 31.25, 8),
+    ('QA fixture 10 — Unknown sweetness', 'Gamay', 'Beaujolais, France', 'Red Thread', 2021, 'Bright red fruit', 'Ruby', 'Raspberry', 6.00, NULL, 14.99, 7),
+    ('QA fixture 11 — Ancient vintage', 'Sangiovese', 'Tuscany, Italy', 'Old Compass', 1900, 'Leather and dried fruit', 'Brick red', 'Earth and spice', 4.50, 1.20, 420.00, 9),
+    ('QA fixture 12 — Latest valid vintage', 'Syrah', 'Northern Rhône, France', 'Midnight Cart', 2026, 'Black pepper, plum', 'Inky purple', 'Violet and smoke', 5.80, 2.50, 60.00, 9),
+    ('QA fixture 13 — Missing vintage', 'Grenache', 'Priorat, Spain', 'Three Stones', NULL, 'Ripe and generous', 'Deep ruby', 'Black cherry', 4.90, 5.20, 28.00, 8),
+    ('QA fixture 14 — Zero profile', 'Merlot', 'Right Bank, France', 'Paper Moon', 1900, 'No notes yet', 'Unspecified', 'Unspecified', 0, 0, 0, 1),
+    ('QA fixture 15 — No grape', NULL, 'Mendoza, Argentina', 'Amber Field', 2017, 'Dark plum and cocoa', 'Violet', 'Blackberry', 5.60, 2.00, 22.00, 8),
+    ('QA fixture 16 — No origin', 'Tempranillo', NULL, 'Salt Meadow', 2016, 'Savory and structured', 'Garnet', 'Tobacco leaf', 5.20, 1.70, 19.95, 8),
+    ('QA fixture 17 — No producer', 'Albariño', 'Rías Baixas, Spain', NULL, 2023, 'Saline citrus', 'Pale yellow', 'Lemon blossom', 8.10, 2.90, 17.50, 8),
+    ('QA fixture 18 — No tasting text', 'Cabernet Sauvignon', 'Napa Valley, USA', 'Cinder & Stone', 2018, NULL, NULL, NULL, 6.20, 3.00, 75.00, 9),
+    ('QA fixture 19 — Long tasting note', 'Pinot Gris', 'Alsace, France', 'Velvet Finch', 2020, 'A layered note with citrus peel, orchard fruit, fresh herbs, warm stone, a little honey, and a finish that seems to go on longer than expected.', 'Pale copper', 'Pear, fennel, blossom', 7.30, 8.40, 26.00, 8),
+    ('QA fixture 20 — Long region label', 'Zinfandel', 'A very remote valley beyond the old stone bridge, past the northern orchard and the last marked turn', 'Wild Weather', 2019, 'Juicy and spicy', 'Deep red', 'Blackberry jam', 5.00, 6.00, 35.00, 8),
+    ('QA fixture 21 — Newline in color', 'Rosé blend', 'Provence, France', 'Soft Thunder', 2022, 'Dry, crisp, and bright', CONCAT('line one', CHAR(10), 'line two'), 'Peach skin', 5.90, 2.00, 16.00, 7),
+    ('QA fixture 22 — All optional fields missing', 'Riesling', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 12.00, NULL, 6),
+    ('QA fixture 23 — Unusual punctuation', 'Pinot Noir / Gamay', 'Côte-Rôtie? No — elsewhere!', 'The Unlabelled One', 2015, 'Jammy; metallic; maybe both?!', 'Red-ish', 'Smoke? Maybe the cork.', 3.21, 0.01, 12.34, 7),
+    ('QA fixture 24 — High sweetness', 'Muscat', 'Somewhere warm', 'Little Comet', 2020, 'Honeyed and lush', 'Amber gold', 'Apricot, saffron', 9.99, 300.00, 55.55, 10),
+    ('QA fixture 25 — Fractional edges', 'Pinot Blanc', 'South Tyrol, Italy', 'Glass House', 2001, 'Fine-grained texture', 'Straw', 'White flowers', 0.01, 0.01, 0.01, 1),
+    ('QA fixture 26 — Unknown blend', '100% ???', 'Outside the map', 'No producer listed', 1999, 'A little bit of everything', 'Cloudy rose', 'Wild herbs', 4.44, 44.44, 444.44, 4),
+    ('QA fixture 27 — Blank tasting fields', 'Mourvèdre', 'Bandol, France', 'North Window', 2014, '', '', '', 5.00, 3.50, 30.00, 9),
+    ('QA fixture 28 — Spaces in notes', 'Glera', 'Veneto, Italy', 'Rain Cabinet', 2023, '     ', '   ', '    ', 5.00, 0.00, 9.99, 7),
+    ('QA fixture 29 — Maximum rating', 'Sémillon', 'Bordeaux, France', 'Amber Field', 2011, 'Remarkably balanced', 'Old gold', 'Quince and honey', 6.20, 140.00, 420.00, 10),
+    ('QA fixture 30 — Minimum rating', 'Touriga Nacional', 'Douro, Portugal', 'Old Bridge Cooperative', 2017, 'Needs more time', 'Dark violet', 'Black fruit', 0.00, 4.00, 0.00, 1),
+    ('QA fixture 31 — Blank aroma', 'Cabernet Franc', 'Finger Lakes, USA', 'Foxglove Hill', 2019, 'Cranberry and herbs', 'Pale ruby', '', 8.70, 3.00, 20.00, 7),
+    ('QA fixture 32 — Blank producer', 'Grüner Veltliner', 'Wachau, Austria', '', 2021, 'White pepper, lime', 'Green gold', 'Lime zest', 7.60, 1.00, 27.00, 9),
+    ('QA fixture 33 — Maximum acidity', 'Furmint', 'Tokaj, Hungary', 'Winter Fig', 2016, 'Electric acidity', 'Bright gold', 'Apricot and stone', 20.00, 6.50, 34.00, 9),
+    ('QA fixture 34 — Zero acidity', 'Carignan', 'Languedoc, France', 'Copper Lantern', 2013, 'Rustic and savory', 'Garnet', 'Dried herbs', 0.00, 2.30, 18.00, 7),
+    ('QA fixture 35 — Decimal field edges', 'Cinsault', 'Swartland, South Africa', 'Juniper & Sons', 2005, 'Soft red fruit', 'Pale red', 'Raspberry leaf', 5.55, 5.55, 55.55, 6),
+    ('QA fixture 36 — Nearly empty strings', ' ', ' ', ' ', 1900, ' ', ' ', ' ', 0.01, 3.98, 0.01, 1),
+    ('QA fixture 37 — Null price', 'Aglianico', 'Basilicata, Italy', 'Three Stones', 2018, 'Dark and mineral', 'Black cherry', 'Licorice', 5.70, 2.00, NULL, 8),
+    ('QA fixture 38 — Null acidity', 'Chardonnay', 'Chablis, France', 'Maison du Loup', 2020, 'Chalk and lemon', 'Pale straw', 'Green apple', NULL, 1.80, 38.00, 8),
+    ('QA fixture 39 — Null origin', 'Bobal', NULL, 'Red Thread', 2019, 'Fresh and uncomplicated', 'Bright ruby', 'Red berries', 4.90, 2.60, 11.00, 7),
+    ('QA fixture 40 — Null color', 'Vermentino', 'Sardinia, Italy', 'Salt Meadow', 2022, 'Salty citrus', NULL, 'Sea breeze', 7.00, 2.20, 21.00, 8),
+    ('QA fixture 41 — Null grape', NULL, 'Oregon, USA', 'North Slope Cellars', 2017, 'Dark fruit, soft tannin', 'Deep red', 'Cedar', 5.60, 3.40, 32.00, 8),
+    ('QA fixture 42 — Null taste', 'Pinotage', 'Stellenbosch, South Africa', 'Wild Weather', 2016, NULL, 'Deep purple', 'Smoke and plum', 5.10, 3.90, 26.00, 8),
+    ('QA fixture 43 — Null aroma', 'Torrontés', 'Salta, Argentina', 'Paper Moon', 2023, 'Floral and aromatic', 'Pale yellow', NULL, 6.20, 7.00, 15.00, 8),
+    ('QA fixture 44 — Tiny price', 'Carménère', 'Colchagua, Chile', 'Cinder & Stone', 2020, 'Herbal, ripe fruit', 'Purple-red', 'Bell pepper', 5.80, 2.80, 0.01, 7),
+    ('QA fixture 45 — Price ceiling', 'Cabernet Sauvignon', 'Maipo Valley, Chile', 'Glass House', 2015, 'Cassis and graphite', 'Opaque ruby', 'Blackcurrant', 5.30, 1.10, 99999.99, 10),
+    ('QA fixture 46 — Latest valid vintage', 'Saperavi', 'Kakheti, Georgia', 'Old Compass', 2026, 'Dense and earthy', 'Very dark', 'Black tea', 4.20, 2.40, 40.00, 9),
+    ('QA fixture 47 — Blank grape', '', 'Piedmont, Italy', 'Midnight Cart', 2016, 'Tannin and rose', 'Garnet', 'Violet', 5.50, 1.20, 74.50, 9),
+    ('QA fixture 48 — Maximum sweetness', 'Icewine blend', 'Niagara, Canada', 'Blue Hour', 2012, 'Sweet, sharp, and bright', 'Amber', 'Peach nectar', 10.00, 300.00, 89.00, 9),
+    ('QA fixture 49 — Very low values', 'Piquette', 'Loire Valley, France', 'Fable Wines', 2024, 'Light, fizzy, and odd', 'Pale pink', 'Fresh berries', 0.01, 0.00, 1.00, 1),
+    ('QA fixture 50 — Mixed missing fields', 'Mencía', NULL, 'Juniper & Sons', NULL, 'Red fruit and wet stone', NULL, 'Wild herbs', 6.30, 3.50, NULL, 8);

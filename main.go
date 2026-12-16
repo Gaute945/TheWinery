@@ -20,6 +20,7 @@ func main() {
 	}
 
 	r := mux.NewRouter()
+	r.PathPrefix("/static/").Handler(http.StripPrefix("/static/", http.FileServer(http.Dir("./static"))))
 	r.HandleFunc("/", Roothandler)
 	r.HandleFunc("/add", Addhandler).Methods("POST", "GET")
 	r.HandleFunc("/edit/{Id}", Edithandler).Methods("POST", "GET")

@@ -1,30 +1,124 @@
-<h1>{{.PageTitle}}</h1>
-<button>
-    <a href="/add">Upload</a>
-</button>
-<ul>
-    {{range .Wines}}
-    <li>
-        <p>Title: {{.Title}} <br>
-            Grape: {{if .Grape.Valid}}{{.Grape.String}}{{end}} <br>
-            Origin: {{if .Origin.Valid}}{{.Origin.String}}{{end}} <br>
-            Producer: {{if .Producer.Valid}}{{.Producer.String}}{{end}} <br>
-            Vintage: {{if .Vintage.Valid}}{{.Vintage.Int64}}{{end}} <br>
-            Taste: {{if .Taste.Valid}}{{.Taste.String}}{{end}} <br>
-            Color: {{if .Color.Valid}}{{.Color.String}}{{end}} <br>
-            Aroma: {{if .Aroma.Valid}}{{.Aroma.String}}{{end}} <br>
-            Acidity: {{if .Acidity.Valid}}{{.Acidity.Float64}}{{end}} g/ml <br>
-            Sweetness: {{if .Sweetness.Valid}}{{.Sweetness.Float64}}{{end}} g/ml <br>
-            Price: {{if .Price.Valid}}{{.Price.Float64}}{{end}} kr <br>
-            ISWineScale: {{.ISWineScale}} <br>
-            Id: {{.Id}}
-        </p>
-    </li>
-    <button>
-        <a href="/edit/{{.Id}}">Edit</a>
-    </button>
-    <button>
-        <a href="/delete/{{.Id}}">Delete</a>
-    </button>
-    {{end}}
-</ul>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17251e">
+    <title>{{.PageTitle}} · The Winery</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="page-collection">
+    <header class="shell topbar">
+        <a class="brand" href="/" aria-label="The Winery home"><span class="brand-mark">W</span><span>The Winery</span></a>
+        <span class="nav-note">A considered collection, kept close</span>
+    </header>
+    <main class="shell">
+        <section class="hero">
+            <div>
+                <p class="eyebrow">Your personal cellar</p>
+                <h1>A good bottle<br>has a story.</h1>
+                <p class="intro">Keep track of the wines worth remembering.</p>
+            </div>
+            <a class="button button-primary" href="/add"><span class="plus">+</span> Add a wine</a>
+        </section>
+        <div class="summary"><strong>{{len .Wines}}</strong><span>in your collection</span><span class="summary-dot"></span><span>Thoughtfully gathered</span></div>
+        {{if .Wines}}
+        <section class="toolbar" aria-label="Collection controls">
+            <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="wine-search" class="search" type="search" placeholder="Search by wine, grape, or region…" aria-label="Search wines"></label>
+            <div class="sort-controls">
+                <select id="wine-sort" aria-label="Sort wines">
+                    <option value="name">Name</option><option value="vintage">Vintage</option><option value="price">Price</option><option value="rating">Rating</option>
+                </select>
+                <button class="sort-direction" id="sort-direction" type="button" aria-label="Change to descending order" title="Ascending order (change direction)"><span aria-hidden="true" id="sort-arrow">↑</span><span class="sr-only" id="sort-direction-label">Ascending</span></button>
+            </div>
+        </section>
+        <section class="wine-grid" id="wine-grid" aria-label="Wine collection">
+            {{range .Wines}}
+            <article class="wine-card" data-name="{{.Title}}" data-grape="{{if .Grape.Valid}}{{.Grape.String}}{{end}}" data-origin="{{if .Origin.Valid}}{{.Origin.String}}{{end}}" data-vintage="{{if .Vintage.Valid}}{{.Vintage.Int64}}{{else}}0{{end}}" data-price="{{if .Price.Valid}}{{.Price.Float64}}{{else}}0{{end}}" data-rating="{{.ISWineScale}}">
+                <div class="card-top">
+                    {{if .Sweetness.Valid}}
+                        {{if and (ge .Sweetness.Float64 0.0) (lt .Sweetness.Float64 4.0)}}
+                        <span class="sweetness-icon sweetness-dry" title="Dry: under 4 g/L" role="img" aria-label="Dry"><svg viewBox="0 0 20 20"><path d="M10 2S4.5 8.1 4.5 12a5.5 5.5 0 0 0 11 0C15.5 8.1 10 2 10 2Z"/><path d="M7.5 12.5h5"/></svg></span>
+                        {{else if and (ge .Sweetness.Float64 4.0) (lt .Sweetness.Float64 12.0)}}
+                        <span class="sweetness-icon sweetness-off-dry" title="Off-dry: 4–12 g/L" role="img" aria-label="Off-dry"><svg viewBox="0 0 20 20"><path d="M10 2S4.5 8.1 4.5 12a5.5 5.5 0 0 0 11 0C15.5 8.1 10 2 10 2Z"/><circle cx="10" cy="11.5" r="1"/></svg></span>
+                        {{else if and (ge .Sweetness.Float64 12.0) (lt .Sweetness.Float64 45.0)}}
+                        <span class="sweetness-icon sweetness-medium" title="Medium-sweet: 12–45 g/L" role="img" aria-label="Medium-sweet"><svg viewBox="0 0 20 20"><path d="M10 2S4.5 8.1 4.5 12a5.5 5.5 0 0 0 11 0C15.5 8.1 10 2 10 2Z"/><circle cx="8" cy="11.5" r=".9"/><circle cx="12" cy="11.5" r=".9"/></svg></span>
+                        {{else if and (ge .Sweetness.Float64 45.0) (le .Sweetness.Float64 300.0)}}
+                        <span class="sweetness-icon sweetness-sweet" title="Sweet: 45–300 g/L" role="img" aria-label="Sweet"><svg viewBox="0 0 20 20"><path d="M10 2S4.5 8.1 4.5 12a5.5 5.5 0 0 0 11 0C15.5 8.1 10 2 10 2Z"/><circle cx="7.5" cy="10" r=".8"/><circle cx="10" cy="10" r=".8"/><circle cx="12.5" cy="10" r=".8"/><circle cx="10" cy="13" r=".8"/></svg></span>
+                        {{end}}
+                    {{end}}
+                    <span class="rating">★ {{.ISWineScale}} / 10</span>
+                </div>
+                <h2 class="wine-title">{{.Title}}</h2>
+                {{if or (hasText .Producer) (hasText .Origin)}}
+                <p class="wine-origin">{{if hasText .Producer}}{{.Producer.String}}{{end}}{{if hasText .Origin}}{{if hasText .Producer}} · {{end}}{{.Origin.String}}{{end}}</p>
+                {{end}}
+                {{if or (hasText .Grape) .Vintage.Valid (hasText .Aroma) (hasText .Taste) (hasText .Color) .Acidity.Valid .Sweetness.Valid}}
+                <div class="wine-details">
+                    {{if hasText .Grape}}<div><span class="detail-label">Grape</span><span class="detail-value">{{.Grape.String}}</span></div>{{end}}
+                    {{if .Vintage.Valid}}<div><span class="detail-label">Vintage</span><span class="detail-value">{{.Vintage.Int64}}</span></div>{{end}}
+                    {{if hasText .Aroma}}<div><span class="detail-label">Aroma</span><span class="detail-value">{{.Aroma.String}}</span></div>{{end}}
+                    {{if hasText .Taste}}<div><span class="detail-label">Taste</span><span class="detail-value">{{.Taste.String}}</span></div>{{end}}
+                    {{if hasText .Color}}<div><span class="detail-label">Color</span><span class="detail-value">{{.Color.String}}</span></div>{{end}}
+                    {{if .Acidity.Valid}}<div><span class="detail-label">Acidity</span><span class="detail-value">{{.Acidity.Float64}} g/L</span></div>{{end}}
+                    {{if .Sweetness.Valid}}<div><span class="detail-label">Sweetness</span><span class="detail-value">{{.Sweetness.Float64}} g/L</span></div>{{end}}
+                </div>
+                {{end}}
+                <div class="card-footer">
+                    {{if .Price.Valid}}<span class="price">{{.Price.Float64}} <small>kr</small></span>{{end}}
+                    <div class="card-actions"><a class="action" href="/edit/{{.Id}}">Edit</a><a class="action action-danger" href="/delete/{{.Id}}" onclick="return confirm('Remove {{.Title}} from your collection?')">Remove</a></div>
+                </div>
+            </article>
+            {{end}}
+            <p class="no-results" id="no-results">No wines match that search. Try another name, grape, or region.</p>
+        </section>
+        {{else}}
+        <section class="wine-grid"><div class="empty"><div class="empty-mark" aria-hidden="true">✦</div><h2>Your cellar starts here</h2><p>Add a bottle to keep its details and tasting notes in one place.</p><a class="button button-primary" href="/add"><span class="plus">+</span> Add your first wine</a></div></section>
+        {{end}}
+    </main>
+    <script>
+        (() => {
+            const grid = document.getElementById("wine-grid");
+            if (!grid) return;
+            const cards = [...grid.querySelectorAll(".wine-card")];
+            const search = document.getElementById("wine-search");
+            const sort = document.getElementById("wine-sort");
+            const direction = document.getElementById("sort-direction");
+            const arrow = document.getElementById("sort-arrow");
+            const directionLabel = document.getElementById("sort-direction-label");
+            const empty = document.getElementById("no-results");
+            let ascending = true;
+            const filterAndSort = () => {
+                const query = search.value.trim().toLocaleLowerCase();
+                let visible = 0;
+                cards.forEach(card => {
+                    const match = `${card.dataset.name} ${card.dataset.grape} ${card.dataset.origin}`.toLocaleLowerCase().includes(query);
+                    card.hidden = !match;
+                    if (match) visible++;
+                });
+                empty.style.display = visible ? "none" : "block";
+                cards.sort((a, b) => {
+                    let comparison;
+                    if (sort.value === "name") comparison = a.dataset.name.localeCompare(b.dataset.name);
+                    else comparison = Number(a.dataset[sort.value]) - Number(b.dataset[sort.value]);
+                    return ascending ? comparison : -comparison;
+                }).forEach(card => grid.insertBefore(card, empty));
+            };
+            const updateDirection = () => {
+                arrow.textContent = ascending ? "↑" : "↓";
+                directionLabel.textContent = ascending ? "Ascending" : "Descending";
+                direction.setAttribute("aria-label", `Change to ${ascending ? "descending" : "ascending"} order`);
+                direction.title = `${ascending ? "Ascending" : "Descending"} order (change direction)`;
+            };
+            search.addEventListener("input", filterAndSort);
+            sort.addEventListener("change", filterAndSort);
+            direction.addEventListener("click", () => {
+                ascending = !ascending;
+                updateDirection();
+                filterAndSort();
+            });
+            filterAndSort();
+        })();
+    </script>
+</body>
+</html>

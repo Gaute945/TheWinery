@@ -1,13 +1,31 @@
-{{if .Success}}
-<h1>{{.PageTitle}}</h1>
-<p>Deletion succesful!</p>
-<button>
-    <a href="/">Return to homepage</a>
-</button>
-{{else}}
-<h1>{{.PageTitle}}</h1>
-<p>Deletion unsucsesful</p>
-<button>
-    <a href="/">Return to homepage</a>
-</button>
-{{end}}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17251e">
+    <title>Cellar updated · The Winery</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="page-result">
+    <header class="shell topbar">
+        <a class="brand" href="/"><span class="brand-mark">W</span><span>The Winery</span></a>
+        <a class="back" href="/">← Back to collection</a>
+    </header>
+    <main>
+        <section class="result">
+            <div class="icon {{if .Success}}icon-success{{else}}icon-failure{{end}}" aria-hidden="true">{{if .Success}}✓{{else}}!{{end}}</div>
+            {{if .Success}}
+            <p class="eyebrow">Cellar updated</p>
+            <h1>One less bottle to keep track of.</h1>
+            <p class="message">The wine has been removed from your collection.</p>
+            {{else}}
+            <p class="eyebrow">Something went wrong</p>
+            <h1>That change didn't go through.</h1>
+            <p class="message">The wine is still in your collection. Please try again.</p>
+            {{end}}
+            <a class="button" href="/">Return to collection</a>
+        </section>
+    </main>
+</body>
+</html>

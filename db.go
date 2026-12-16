@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"log"
 	"os"
-	"reflect"
 
 	"github.com/go-sql-driver/mysql"
 	"github.com/joho/godotenv"
@@ -59,29 +58,6 @@ func ConnectToDb() (err error) {
 	return err
 }
 
-func Fining(wine Wine) Wine {
-	v := reflect.ValueOf(&wine).Elem()
-
-	for i := 0; i < v.NumField(); i++ {
-		f := v.Field(i)
-		if f.Kind() != reflect.Struct {
-			continue
-		}
-
-		valid := f.FieldByName("Valid")
-		if !valid.IsValid() || !valid.CanSet() {
-			continue
-		}
-
-		inner := f.Field(0)
-		if !inner.IsZero() {
-			valid.SetBool(true)
-		}
-	}
-
-	return wine
-}
-
 func Create(wine Wine) (err error, success bool) {
 	result, err := db.Exec(
 		`INSERT INTO wines (
@@ -97,8 +73,6 @@ func Create(wine Wine) (err error, success bool) {
 	if err != nil {
 		log.Fatal(err)
 	}
-
-	wine = Fining(wine)
 
 	rowsAffected, err := result.RowsAffected()
 	if (rowsAffected != 0) && (err == nil) {
